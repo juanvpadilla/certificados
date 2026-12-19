@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Verificación de certificados · IET Juan V. Padilla</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#1c2321;--mut:#5b6763;--line:#d9dfdc;--acc:#0f7a5c;--accink:#fff;--bad:#b3261e;--ok:#0f7a5c}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121615;--card:#1b2120;--ink:#e8eeec;--mut:#9aa8a3;--line:#2f3a37;--acc:#3ab68f;--accink:#06231a;--bad:#ff8a80;--ok:#3ab68f}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Calibri,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.top img{height:52px;background:#fff;border-radius:4px}.top h1{font-size:18px;margin:0}.top p{margin:0;color:var(--mut);font-size:13px}
+.bar{padding:12px 14px;border-radius:10px;font-weight:700;margin-bottom:12px;border:2px solid var(--line);background:var(--card)}
+.bar.ok{border-color:var(--ok);color:var(--ok)}.bar.bad{border-color:var(--bad);color:var(--bad)}
+.bar small{display:block;font-weight:400;color:var(--mut);margin-top:3px;word-break:break-all}
+.paper{position:relative;overflow:hidden;background:#fff;color:#111;border:1px solid var(--line);border-radius:4px;padding:22px 26px;font:14px/1.6 Arial,Helvetica,sans-serif;text-align:justify}
+.paper .hd{text-align:center;font-weight:700;font-size:11px;line-height:1.35;border-bottom:7px solid #c6efce;padding-bottom:8px;margin-bottom:14px}
+.paper .t{text-align:center;font-weight:700;margin:8px 0}.paper p{margin:0 0 12px}
+.wm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;transform:rotate(-32deg);color:rgba(15,122,92,.2);font:900 40px Arial,sans-serif;text-align:center;line-height:1.15;z-index:2;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wm2{font-size:28px}
+.sig{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:16px}
+.sig .l{border-bottom:1px solid #111;min-width:220px;padding-bottom:3px;color:#1f4e8c;font-size:13px}.sig small{display:block;color:#1f4e8c;font-size:11px}
+.qrb{text-align:center;font-size:11px}
+.btn{margin-top:14px;padding:10px 16px;border:0;border-radius:8px;background:var(--acc);color:var(--accink);font:inherit;font-weight:700;cursor:pointer}
+.note{font-size:12px;color:var(--mut);margin-top:12px}
+@media print{body{background:#fff}.bar,.btn,.note,.top{display:none}.paper{border:0}.wrap{max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><img id="lg" alt="Logo IET Juan V. Padilla"><div><h1>Verificación de certificados</h1><p>IET Juan V. Padilla · Juan de Acosta (Atlántico)</p></div></div>
+<div class="bar" id="bar">Verificando…</div>
+<div class="paper" id="paper" hidden></div>
+<button class="btn" id="pr" hidden>Imprimir o guardar como PDF</button>
+<p class="note" id="nt"></p>
+</div>
+<script>
+const LOGO="data:image/jpeg;base64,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";
+const PUB={"kty": "EC", "crv": "P-256", "x": "xL_KL5PWqA34hYm-j1p6FnQWHs5nnhcwhoaREFMIQMs", "y": "O7ycoc3gRT-OGaqPX9cegteOzeD4tHOdFNibdil0qqg", "ext": true, "key_ops": ["verify"]};
+const PUBFP="66E6 183C CB85 DD2A";
+const COORDS={edgar:{n:"EDGAR HIGGINS OLIVARES",c:"Coordinador (Nivel 9° - 11°)"},carlos:{n:"CARLOS MOLINA MOLINA",c:"Coordinador (Nivel 6° - 8°)"}};
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const $=id=>document.getElementById(id);const pad=n=>String(n).padStart(2,"0");
+const enc=s=>new TextEncoder().encode(s);
+function d64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0))}
+const canon=r=>[r.code,r.nombre,r.doc,r.genero,r.grado,r.anio,r.fecha,r.issuedAt,r.ck].join("|");
+function fmtHora(iso){const d=new Date(iso);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`}
+function textos(r){
+  const f=r.genero==="f";const [y,mo,d]=r.fecha.split("-");
+  return [
+   [{t:"Revisados los archivos institucionales de "},{t:"SEGUIMIENTO A LA CONVIVENCIA",b:1},{t:`, ${f?"la":"el"} estudiante `},{t:r.nombre,b:1},{t:` ${f?"identificada":"identificado"} con `},{t:r.doc,b:1},{t:` y ${f?"matriculada":"matriculado"} en el año lectivo `},{t:String(r.anio),b:1},{t:" en el grado "},{t:r.grado,b:1},{t:", no registra anotaciones en el expediente de seguimiento. Su comportamiento y desempeño han sido ejemplares y plenamente acordes con las normas de convivencia establecidas por la institución."}],
+   [{t:"Por lo anterior, se resalta su compromiso con los valores institucionales, su respeto hacia los demás miembros de la comunidad educativa y su contribución al ambiente armónico dentro del plantel."}],
+   [{t:`Este certificado se expide a solicitud ${f?"de la interesada":"del interesado"} el día ${Number(d)} del mes de ${MESES[Number(mo)-1]} de ${y}, para los fines que estime convenientes.`}]
+  ];
+}
+function paper(p,r){
+  p.textContent="";
+  const w=document.createElement("div");w.className="wm";const a=document.createElement("div");a.textContent="DOCUMENTO VERIFICADO";const b=document.createElement("div");b.className="wm2";b.textContent="VÁLIDO";w.append(a,b);p.append(w);
+  const hd=document.createElement("div");hd.className="hd";
+  const lg=new Image();lg.src=LOGO;lg.alt="Logo";lg.style.cssText="height:50px;display:block;margin:0 auto 4px";hd.append(lg);
+  hd.append("INSTITUCIÓN EDUCATIVA TÉCNICA JUAN V. PADILLA");
+  ["Aprobada por la Resolución No. 0669 de 21 de marzo de 2018","Código DANE 108372000011 - Nit: 890105167-2","Juan de Acosta (Atlántico)"].forEach(t=>{hd.append(document.createElement("br"),t)});
+  p.append(hd);
+  ["EL SUSCRITO COORDINADOR DE LA EDUCACIÓN SECUNDARIA Y MEDIA DE LA INSTITUCIÓN EDUCATIVA TÉCNICA JUAN V. PADILLA","CERTIFICA QUE:"].forEach(x=>{const d=document.createElement("div");d.className="t";d.textContent=x;p.append(d)});
+  textos(r).forEach(segs=>{const e=document.createElement("p");segs.forEach(s=>{if(s.b){const bb=document.createElement("b");bb.textContent=s.t;e.append(bb)}else e.append(s.t)});p.append(e)});
+  const at=document.createElement("p");at.textContent="Atentamente,";p.append(at);
+  const sg=document.createElement("div");sg.className="sig";
+  const l=document.createElement("div"),l1=document.createElement("div");l1.className="l";
+  const b1=document.createElement("b");b1.textContent="Firmado digitalmente";l1.append(b1);
+  const sm=document.createElement("small");sm.textContent="Fecha de firma: "+fmtHora(r.issuedAt);l1.append(sm);
+  const cd=COORDS[r.ck];const nm=document.createElement("div"),nb=document.createElement("b");nb.textContent=cd.n;nm.append(nb,document.createElement("br"),cd.c,document.createElement("br"),"IET Juan V. Padilla");
+  l.append(l1,nm);sg.append(l);
+  const q=document.createElement("div");q.className="qrb";q.append("Código: "+r.code);sg.append(q);p.append(sg);
+}
+function bar(ok,t,s){const b=$("bar");b.className="bar "+(ok?"ok":"bad");b.textContent=t;if(s){const sm=document.createElement("small");sm.textContent=s;b.append(sm)}}
+async function run(){
+  $("lg").src=LOGO;
+  const h=location.hash.slice(1);
+  if(!h){$("bar").className="bar";$("bar").textContent="Escanee el código QR de un certificado para verificarlo.";return}
+  try{
+    const [code,nombre,doc,genero,grado,anio,fecha,issuedAt,ck,sig]=JSON.parse(new TextDecoder().decode(d64(h)));
+    if(!COORDS[ck])throw new Error("coord");
+    const r={code,nombre,doc,genero,grado,anio,fecha,issuedAt,ck};
+    const key=await crypto.subtle.importKey("jwk",PUB,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+    const ok=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,d64(sig),enc(canon(r)));
+    if(!ok){bar(false,"✖ DOCUMENTO NO VÁLIDO","La firma digital no corresponde a los datos del certificado. No confíe en este documento.");return}
+    bar(true,"✔ DOCUMENTO VERIFICADO Y VÁLIDO","Código "+code+" · firmado el "+fmtHora(issuedAt)+" por "+COORDS[ck].n+" · Firma digital ECDSA P-256 comprobada");
+    paper($("paper"),r);$("paper").hidden=false;$("pr").hidden=false;
+    $("nt").textContent="Huella de la llave institucional: "+PUBFP+". Los datos de arriba son los que contiene el QR; la firma digital garantiza que no fueron modificados.";
+  }catch(e){bar(false,"✖ DOCUMENTO NO VÁLIDO","No se pudo leer o comprobar el código QR.")}
+}
+$("pr").addEventListener("click",()=>window.print());
+window.addEventListener("hashchange",()=>location.reload());
+run();
+</script>
+</body>
+</html>
